@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometria Plana - Perímetro e Área</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .figure-container {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            margin-bottom: 2rem;
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+        .figure-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 0.5rem;
+        }
+        .figure-container .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .figure-container .dimensions {
+            position: absolute;
+            color: white;
+            font-weight: bold;
+            font-size: 1.5rem;
+            text-shadow: 1px 1px 2px black;
+        }
+        .figure-container .dim-base {
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .figure-container .dim-height {
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        .figure-container .dim-side {
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .input-group div {
+            display: flex;
+            flex-direction: column;
+        }
+        .input-group label {
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+        .input-group input {
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            border: 1px solid #d1d5db;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .input-group input:focus {
+            border-color: #3b82f6;
+        }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            color: white;
+            transition: background-color 0.2s;
+            cursor: pointer;
+            border: none;
+        }
+        .btn.check {
+            background-color: #2563eb;
+        }
+        .btn.check:hover {
+            background-color: #1d4ed8;
+        }
+        .btn.next {
+            background-color: #10b981;
+        }
+        .btn.next:hover {
+            background-color: #059669;
+        }
+        .message {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            text-align: center;
+        }
+        .correct {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        .incorrect {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        .solution-box {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            background-color: #f0f4ff;
+            border: 1px solid #cbd5e1;
+            display: none;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body class="p-4">
+
+<div class="container">
+    <h1 class="text-3xl font-bold text-center mb-4">Geometria Plana</h1>
+    <p class="text-center text-gray-600 mb-8">Vamos praticar o cálculo de perímetro e área de figuras geométricas básicas.</p>
+
+    <!-- Explicações -->
+    <div class="mb-8">
+        <h2 class="text-2xl font-semibold mb-4">Conceitos e Fórmulas</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-gray-100 p-4 rounded-lg">
+                <h3 class="font-bold text-xl mb-2">Perímetro</h3>
+                <p>É a soma de todos os lados de uma figura. É a medida do "contorno".</p>
+                <div class="mt-2 text-sm text-gray-500">
+                    <p>Fórmula do Retângulo: $P = 2 \times (base + altura)$</p>
+                    <p>Fórmula do Quadrado: $P = 4 \times lado$</p>
+                </div>
+            </div>
+            <div class="bg-gray-100 p-4 rounded-lg">
+                <h3 class="font-bold text-xl mb-2">Área</h3>
+                <p>É a medida da superfície interna de uma figura. É o "espaço" que ela ocupa.</p>
+                <div class="mt-2 text-sm text-gray-500">
+                    <p>Fórmula do Retângulo: $A = base \times altura$</p>
+                    <p>Fórmula do Quadrado: $A = lado \times lado$</p>
+                    <p>Fórmula do Triângulo: $A = (base \times altura) \div 2$</p>
+                    <p>Fórmula do Paralelogramo: $A = base \times altura$</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Atividade Interativa -->
+    <div class="mt-8">
+        <h2 class="text-2xl font-semibold mb-4 text-center">Vamos Praticar!</h2>
+        <div class="text-center text-lg font-bold mb-4">
+            <span id="score-display">Pontos: 0</span> / <span id="total-problems">0</span>
+        </div>
+        
+        <div class="figure-container" id="figure-container">
+            <!-- Figura e dimensões serão inseridas aqui via JavaScript -->
+        </div>
+
+        <div class="mt-4 p-4 bg-gray-100 rounded-lg">
+            <p id="problem-context" class="text-gray-700 text-sm italic"></p>
+        </div>
+
+        <div class="input-group mt-4">
+            <div>
+                <label for="perimeter-input">Perímetro:</label>
+                <input type="number" id="perimeter-input" placeholder="Digite o perímetro">
+            </div>
+            <div>
+                <label for="area-input">Área:</label>
+                <input type="number" id="area-input" placeholder="Digite a área">
+            </div>
+        </div>
+        
+        <div class="flex justify-center space-x-4 mt-4">
+            <button class="btn check" id="check-btn">Verificar</button>
+            <button class="btn next" id="next-btn" style="display: none;">Próxima Questão</button>
+        </div>
+
+        <div id="message-display" class="message hidden"></div>
+        <div id="solution-display" class="solution-box"></div>
+    </div>
+</div>
+
+<script>
+    const problems = [
+        // Retângulo
+        { type: 'retangulo', base: 14, height: 6, perimeter: 40, area: 84, context: 'No Mirante da Treze de Julho, em Aracaju, a base de um dos canteiros retangulares mede 14 metros de comprimento por 6 metros de largura. Qual o perímetro e a área desse canteiro?', imageUrl: 'https://placehold.co/800x450/4B5563/FFFFFF?text=Mirante+da+Treze+de+Julho', imageAlt: 'Mirante da Treze de Julho, Aracaju'},
+        { type: 'retangulo', base: 9, height: 5, perimeter: 28, area: 45, context: 'Uma placa de azulejo no Palácio-Museu Olímpio Campos, em Aracaju, tem a forma de um retângulo com 9 cm de comprimento e 5 cm de altura. Calcule o perímetro e a área dessa placa.', imageUrl: 'https://placehold.co/800x450/4B5563/FFFFFF?text=Pal%C3%A1cio-Museu+Ol%C3%ADmpio+Campos', imageAlt: 'Palácio-Museu Olímpio Campos, Aracaju'},
+        { type: 'retangulo', base: 20, height: 10, perimeter: 60, area: 200, context: 'A área de um painel decorativo na Passarela do Caranguejo, em Aracaju, tem 20 metros de base por 10 metros de altura. Qual o perímetro e a área desse painel?', imageUrl: 'https://placehold.co/800x450/4B5563/FFFFFF?text=Passarela+do+Caranguejo', imageAlt: 'Passarela do Caranguejo, Aracaju'},
+        
+        // Quadrado
+        { type: 'quadrado', side: 7, perimeter: 28, area: 49, context: 'Um mosaico na praça do Monumento aos Formadores de Sergipe, em Estância, é composto por pequenas peças quadradas de 7 metros de lado. Calcule o perímetro e a área de uma dessas peças.', imageUrl: 'https://placehold.co/800x450/4B5563/FFFFFF?text=Monumento+Formadores+de+Sergipe', imageAlt: 'Monumento aos Formadores de Sergipe, Estância'},
+        { type: 'quadrado', side: 11, perimeter: 44, area: 121, context: 'Um dos painéis solares instalados no Parque da Sementeira, em Aracaju, é quadrado e tem 11 metros de lado. Qual o perímetro e a área total deste painel?', imageUrl: 'https://placehold.co/800x450/4B5563/FFFFFF?text=Parque+da+Sementeira', imageAlt: 'Parque da Sementeira, Aracaju'},
+        { type: 'quadrado', side: 8, perimeter: 32, area: 64, context: 'A base de uma torre de observação no Cânion do Xingó tem o formato de um quadrado com 8 metros de lado. Qual o perímetro e a área dessa base?', imageUrl: 'https://placehold.co/800x450/4B5563/FFFFFF?text=C%C3%A2nion+do+Xing%C3%B3', imageAlt: 'Cânion do Xingó'},
+        
+        // Triângulo
+        { type: 'triangulo', base: 10, height: 8, perimeter: null, area: 40, context: 'O telhado de uma das construções históricas em São Cristóvão, a quarta cidade mais antiga do Brasil, tem a forma de um triângulo com 10 metros de base e 8 metros de altura. Calcule a área da superfície desse telhado.', imageUrl: 'https://placehold.co/800x450/4B5563/FFFFFF?text=S%C3%A3o+Crist%C3%B3v%C3%A3o', imageAlt: 'Construção histórica em São Cristóvão'},
+        { type: 'triangulo', base: 14, height: 7, perimeter: null, area: 49, context: 'Uma escultura abstrata na Praça Fausto Cardoso, em Aracaju, tem a forma de um triângulo. Sua base mede 14 metros e sua altura mede 7 metros. Qual a área dessa escultura?', imageUrl: 'https://placehold.co/800x450/4B5563/FFFFFF?text=Pra%C3%A7a+Fausto+Cardoso', imageAlt: 'Praça Fausto Cardoso, Aracaju'},
+        
+        // Paralelogramo
+        { type: 'paralelogramo', base: 10, height: 7, side: 8, perimeter: 36, area: 70, context: 'O desenho de uma rampa de acesso na Praça dos Eventos em Aracaju tem a forma de um paralelogramo com base de 10 metros e altura de 7 metros. Se o lado inclinado mede 8 metros, qual o perímetro e a área?', imageUrl: 'https://placehold.co/800x450/4B5563/FFFFFF?text=Pra%C3%A7a+dos+Eventos', imageAlt: 'Praça dos Eventos, Aracaju'},
+        { type: 'paralelogramo', base: 13, height: 5, side: 7, perimeter: 40, area: 65, context: 'O piso de um dos corredores do Centro de Convenções de Sergipe foi projetado em formato de paralelogramo, com 13 metros de base e 5 metros de altura. Se o lado inclinado mede 7 metros, qual o perímetro e a área?', imageUrl: 'https://placehold.co/800x450/4B5563/FFFFFF?text=Centro+de+Conven%C3%A7%C3%B5es', imageAlt: 'Centro de Convenções de Sergipe'},
+    ];
+
+    let currentProblemIndex = 0;
+    let score = 0;
+
+    const figureContainer = document.getElementById('figure-container');
+    const perimeterInput = document.getElementById('perimeter-input');
+    const areaInput = document.getElementById('area-input');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const messageDisplay = document.getElementById('message-display');
+    const scoreDisplay = document.getElementById('score-display');
+    const totalProblemsDisplay = document.getElementById('total-problems');
+    const solutionDisplay = document.getElementById('solution-display');
+    const problemContext = document.getElementById('problem-context');
+
+    window.onload = function() {
+        totalProblemsDisplay.textContent = problems.length;
+        loadProblem();
+        checkBtn.addEventListener('click', checkAnswer);
+        nextBtn.addEventListener('click', loadProblem);
+        
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                if (checkBtn.style.display !== 'none') {
+                    checkAnswer();
+                } else if (nextBtn.style.display !== 'none') {
+                    loadProblem();
+                }
+            }
+        });
+    }
+
+    function loadProblem() {
+        if (currentProblemIndex >= problems.length) {
+            endGame();
+            return;
+        }
+
+        const problem = problems[currentProblemIndex];
+        perimeterInput.value = '';
+        areaInput.value = '';
+        messageDisplay.textContent = '';
+        messageDisplay.classList.add('hidden');
+        solutionDisplay.style.display = 'none';
+
+        checkBtn.style.display = 'block';
+        nextBtn.style.display = 'none';
+        
+        perimeterInput.disabled = false;
+        if (problem.perimeter === null) {
+            perimeterInput.disabled = true;
+            perimeterInput.placeholder = 'Não aplicável';
+        } else {
+            perimeterInput.placeholder = 'Digite o perímetro';
+        }
+
+        let dimensionsHTML = '';
+        if (problem.type === 'retangulo' || problem.type === 'paralelogramo') {
+            dimensionsHTML = `
+                <span class="dimensions dim-base">Base: ${problem.base}m</span>
+                <span class="dimensions dim-height">Altura: ${problem.height}m</span>
+            `;
+            if (problem.type === 'paralelogramo') {
+                dimensionsHTML += `<span class="dimensions dim-side" style="right: 10px; left: auto; top: 50%;">Lado: ${problem.side}m</span>`;
+            }
+        } else if (problem.type === 'quadrado') {
+            dimensionsHTML = `
+                <span class="dimensions dim-base">Lado: ${problem.side}m</span>
+                <span class="dimensions dim-height">Lado: ${problem.side}m</span>
+            `;
+        } else if (problem.type === 'triangulo') {
+            dimensionsHTML = `
+                <span class="dimensions dim-base">Base: ${problem.base}m</span>
+                <span class="dimensions dim-height">Altura: ${problem.height}m</span>
+            `;
+        }
+        
+        figureContainer.innerHTML = `
+            <img src="${problem.imageUrl}" alt="${problem.imageAlt}" onerror="this.onerror=null; this.src='https://placehold.co/800x450/4B5563/FFFFFF?text=Imagem+indispon%C3%ADvel'"/>
+            <div class="overlay">${dimensionsHTML}</div>
+        `;
+        problemContext.textContent = problem.context;
+    }
+
+    function checkAnswer() {
+        const problem = problems[currentProblemIndex];
+        let correctPerimeter = false;
+        let correctArea = false;
+
+        const userPerimeter = parseFloat(perimeterInput.value);
+        if (!perimeterInput.disabled) {
+            if (!isNaN(userPerimeter) && userPerimeter === problem.perimeter) {
+                correctPerimeter = true;
+            }
+        } else {
+            correctPerimeter = true;
+        }
+
+        const userArea = parseFloat(areaInput.value);
+        if (!isNaN(userArea) && userArea === problem.area) {
+            correctArea = true;
+        }
+        
+        if (correctPerimeter && correctArea) {
+            score++;
+            messageDisplay.textContent = 'Parabéns! Você acertou! Excelente trabalho.';
+            messageDisplay.classList.remove('incorrect');
+            messageDisplay.classList.add('correct');
+            showSolution(problem);
+            nextBtn.style.display = 'block';
+            checkBtn.style.display = 'none';
+        } else {
+            messageDisplay.textContent = 'Resposta incorreta. Tente novamente ou revise as fórmulas. Clique em "Próxima Questão" para ver a solução.';
+            messageDisplay.classList.remove('correct');
+            messageDisplay.classList.add('incorrect');
+            nextBtn.style.display = 'block';
+            checkBtn.style.display = 'none';
+            showSolution(problem);
+        }
+        
+        scoreDisplay.textContent = `Pontos: ${score}`;
+        messageDisplay.classList.remove('hidden');
+    }
+
+    function showSolution(problem) {
+        let solutionText = '<h3>Solução:</h3>';
+        if (problem.type === 'retangulo') {
+            solutionText += `<p><strong>Perímetro:</strong> A fórmula é $2 \times (base + altura)$. Então, $P = 2 \times (${problem.base} + ${problem.height}) = 2 \times ${problem.base + problem.height} = ${problem.perimeter}$.</p>`;
+            solutionText += `<p><strong>Área:</strong> A fórmula é $base \times altura$. Então, $A = ${problem.base} \times ${problem.height} = ${problem.area}$.</p>`;
+        } else if (problem.type === 'quadrado') {
+            solutionText += `<p><strong>Perímetro:</strong> A fórmula é $4 \times lado$. Então, $P = 4 \times ${problem.side} = ${problem.perimeter}$.</p>`;
+            solutionText += `<p><strong>Área:</strong> A fórmula é $lado \times lado$. Então, $A = ${problem.side} \times ${problem.side} = ${problem.area}$.</p>`;
+        } else if (problem.type === 'triangulo') {
+            solutionText += `<p><strong>Área:</strong> A fórmula é $(base \times altura) \div 2$. Então, $A = (${problem.base} \times ${problem.height}) \div 2 = ${problem.base * problem.height} \div 2 = ${problem.area}$.</p>`;
+        } else if (problem.type === 'paralelogramo') {
+            solutionText += `<p><strong>Perímetro:</strong> A fórmula é $2 \times (lado1 + lado2)$. No nosso caso, é $2 \times (${problem.base} + ${problem.side}) = 2 \times ${problem.base + problem.side} = ${problem.perimeter}$.</p>`;
+            solutionText += `<p><strong>Área:</strong> A fórmula é $base \times altura$. Então, $A = ${problem.base} \times ${problem.height} = ${problem.area}$.</p>`;
+        }
+        
+        solutionDisplay.innerHTML = solutionText;
+        solutionDisplay.style.display = 'block';
+    }
+
+    function endGame() {
+        messageDisplay.classList.remove('hidden');
+        messageDisplay.classList.remove('incorrect');
+        messageDisplay.classList.add('correct');
+        messageDisplay.textContent = `Atividade concluída! Sua pontuação final foi de ${score} de ${problems.length}.`;
+        
+        checkBtn.style.display = 'none';
+        nextBtn.style.display = 'none';
+        perimeterInput.style.display = 'none';
+        areaInput.style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
